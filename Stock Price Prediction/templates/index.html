@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StockVision AI — Home</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #0b0e1a;
+      color: #eef2f9;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #141b2b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #00c6a7, #1e88e5);
+      border-radius: 10px;
+    }
+    #loader-wrapper {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #0b0e1a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+    #loader-wrapper.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .loader-logo {
+      font-size: 4.5rem;
+      color: #00c6a7;
+      animation: pulseLogo 1.5s ease-in-out infinite;
+    }
+    .loader-text {
+      font-weight: 800;
+      font-size: 2.2rem;
+      letter-spacing: -0.5px;
+      margin-top: 1rem;
+      background: linear-gradient(135deg, #ffffff 30%, #64b5f6 90%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .loader-spinner {
+      width: 60px;
+      height: 60px;
+      border: 4px solid rgba(255, 255, 255, 0.05);
+      border-top: 4px solid #00c6a7;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-top: 2rem;
+    }
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    @keyframes pulseLogo {
+      0%,
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(1.1);
+        opacity: 0.8;
+      }
+    }
+    .glass {
+      background: rgba(20, 30, 50, 0.55);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    .btn-primary-custom {
+      background: linear-gradient(135deg, #1e88e5, #00c6a7);
+      border: none;
+      color: #fff;
+      padding: 12px 34px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 8px 28px rgba(0, 198, 167, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary-custom::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+      transition: left 0.6s ease;
+    }
+    .btn-primary-custom:hover::before {
+      left: 100%;
+    }
+    .btn-primary-custom:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 14px 40px rgba(0, 198, 167, 0.5);
+      color: #fff;
+    }
+    .btn-outline-custom {
+      background: transparent;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      color: #eef2f9;
+      padding: 12px 34px;
+      border-radius: 50px;
+      font-weight: 600;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-outline-custom::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      height: 2px;
+      background: #00c6a7;
+      transition: all 0.4s ease;
+      transform: translateX(-50%);
+    }
+    .btn-outline-custom:hover::after {
+      width: 80%;
+    }
+    .btn-outline-custom:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: #00c6a7;
+      color: #00c6a7;
+      transform: translateY(-3px);
+    }
+    .navbar {
+      padding: 18px 0;
+      transition: all 0.4s ease;
+      background: transparent;
+      z-index: 1050;
+    }
+    .navbar.scrolled {
+      background: rgba(11, 14, 26, 0.92);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      padding: 10px 0;
+    }
+    .navbar-brand {
+      font-weight: 800;
+      font-size: 1.6rem;
+      letter-spacing: -0.5px;
+      color: #fff !important;
+      transition: transform 0.3s ease;
+    }
+    .navbar-brand:hover {
+      transform: scale(1.02);
+    }
+    .navbar-brand i {
+      color: #00c6a7;
+      margin-right: 8px;
+      animation: pulseIcon 2s ease-in-out infinite;
+    }
+    @keyframes pulseIcon {
+      0%,
+      100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.15);
+      }
+    }
+    .navbar .nav-link {
+      color: rgba(255, 255, 255, 0.7) !important;
+      font-weight: 500;
+      font-size: 0.95rem;
+      padding: 8px 18px !important;
+      border-radius: 30px;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+    .navbar .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #1e88e5, #00c6a7);
+      transition: all 0.3s ease;
+      transform: translateX(-50%);
+      border-radius: 2px;
+    }
+    .navbar .nav-link:hover::after,
+    .navbar .nav-link.active::after {
+      width: 60%;
+    }
+    .navbar .nav-link:hover,
+    .navbar .nav-link.active {
+      color: #fff !important;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .navbar .nav-link.active {
+      color: #00c6a7 !important;
+    }
+    .navbar-toggler {
+      border: none;
+      padding: 0;
+      color: #fff;
+      font-size: 1.8rem;
+      transition: transform 0.3s ease;
+    }
+    .navbar-toggler:hover {
+      transform: rotate(90deg);
+    }
+    .navbar-toggler:focus {
+      box-shadow: none;
+    }
+    #home {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      background: radial-gradient(ellipse at 10% 20%, #0f1a2e, #070a12 80%);
+      position: relative;
+      overflow: hidden;
+      padding-top: 90px;
+    }
+    #home::before {
+      content: '';
+      position: absolute;
+      top: -40%;
+      right: -20%;
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(circle, rgba(30, 136, 229, 0.12), transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: floatGlow 8s ease-in-out infinite alternate;
+    }
+    #home::after {
+      content: '';
+      position: absolute;
+      bottom: -30%;
+      left: -10%;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(0, 198, 167, 0.08), transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: floatGlow2 10s ease-in-out infinite alternate;
+    }
+    @keyframes floatGlow {
+      0% {
+        transform: translate(0, 0) scale(1);
+      }
+      100% {
+        transform: translate(-30px, 20px) scale(1.1);
+      }
+    }
+    @keyframes floatGlow2 {
+      0% {
+        transform: translate(0, 0) scale(1);
+      }
+      100% {
+        transform: translate(40px, -30px) scale(1.15);
+      }
+    }
+    .hero-title {
+      font-weight: 900;
+      font-size: 3.8rem;
+      line-height: 1.12;
+      letter-spacing: -1px;
+      animation: fadeInUp 1s ease forwards;
+    }
+    .hero-title span {
+      background: linear-gradient(135deg, #64b5f6, #00c6a7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      background-size: 200% 200%;
+      animation: gradientShift 4s ease-in-out infinite;
+    }
+    @keyframes gradientShift {
+      0%,
+      100% {
+        background-position: 0% 50%;
+      }
+      50% {
+        background-position: 100% 50%;
+      }
+    }
+    .hero-sub {
+      color: #a0b4cc;
+      font-size: 1.2rem;
+      max-width: 520px;
+      line-height: 1.7;
+      animation: fadeInUp 1s ease 0.2s forwards;
+      opacity: 0;
+    }
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .hero-buttons {
+      animation: fadeInUp 1s ease 0.4s forwards;
+      opacity: 0;
+    }
+    .float-card {
+      background: rgba(20, 35, 60, 0.6);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 18px;
+      padding: 18px 24px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+      animation: floatY 5s ease-in-out infinite;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: default;
+    }
+    .float-card:hover {
+      transform: translateY(-12px) scale(1.04);
+      border-color: rgba(0, 198, 167, 0.3);
+      box-shadow: 0 24px 60px rgba(0, 198, 167, 0.15);
+    }
+    .float-card .label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #7a8daa;
+    }
+    .float-card .value {
+      font-weight: 700;
+      font-size: 1.3rem;
+      color: #fff;
+      transition: color 0.3s ease;
+    }
+    .float-card:hover .value {
+      color: #00c6a7;
+    }
+    .float-card .change {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .float-card .change.up {
+      color: #00c6a7;
+    }
+    .float-card .change.down {
+      color: #ef5350;
+    }
+    .float-card:nth-child(1) {
+      animation-delay: 0s;
+    }
+    .float-card:nth-child(2) {
+      animation-delay: 0.8s;
+    }
+    .float-card:nth-child(3) {
+      animation-delay: 1.6s;
+    }
+    .float-card:nth-child(4) {
+      animation-delay: 2.4s;
+    }
+    @keyframes floatY {
+      0%,
+      100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-14px);
+      }
+    }
+    #particles-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .section-title {
+      font-weight: 700;
+      font-size: 2.6rem;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #ffffff 30%, #64b5f6 90%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1rem;
+      background-size: 200% 200%;
+      animation: gradientShift 5s ease-in-out infinite;
+    }
+    .section-subtitle {
+      color: #a0b4cc;
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 0 auto 3rem auto;
+    }
+    #about,
+    #how-it-works,
+    #contact {
+      background: #0b0e1a;
+    }
+    #features {
+      background: radial-gradient(ellipse at 50% 80%, #0f1a2e, #070a12 90%);
+    }
+    .about-card,
+    .feature-card {
+      padding: 32px 28px;
+      background: rgba(16, 26, 45, 0.5);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      border-radius: 20px;
+      height: 100%;
+      transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      text-align: center;
+      opacity: 0;
+      transform: translateY(40px);
+    }
+    .about-card.visible,
+    .feature-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .about-card:hover,
+    .feature-card:hover {
+      transform: translateY(-12px) scale(1.02);
+      border-color: rgba(0, 198, 167, 0.25);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      background: rgba(20, 35, 60, 0.6);
+    }
+    .about-card .about-icon,
+    .feature-card .icon {
+      font-size: 2.8rem;
+      color: #00c6a7;
+      margin-bottom: 1rem;
+      display: inline-block;
+      transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .about-card:hover .about-icon,
+    .feature-card:hover .icon {
+      transform: scale(1.2) rotate(-4deg);
+      color: #64b5f6;
+    }
+    .feature-card .icon {
+      font-size: 3rem;
+    }
+    .about-card h5,
+    .feature-card h5 {
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+    }
+    .about-card p,
+    .feature-card p {
+      color: #a0b4cc;
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+    .timeline-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 24px;
+      padding: 20px 0;
+      position: relative;
+      opacity: 0;
+      transform: translateX(-30px);
+      transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .timeline-step.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .timeline-step:nth-child(2) {
+      transition-delay: 0.15s;
+    }
+    .timeline-step:nth-child(3) {
+      transition-delay: 0.3s;
+    }
+    .timeline-step:nth-child(4) {
+      transition-delay: 0.45s;
+    }
+    .timeline-step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 31px;
+      top: 72px;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, rgba(0, 198, 167, 0.3), transparent);
+    }
+    .step-number {
+      width: 62px;
+      height: 62px;
+      min-width: 62px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.4rem;
+      background: linear-gradient(135deg, #1e88e5, #00c6a7);
+      color: #fff;
+      box-shadow: 0 8px 28px rgba(0, 198, 167, 0.25);
+      z-index: 2;
+      transition: all 0.4s ease;
+    }
+    .timeline-step:hover .step-number {
+      transform: scale(1.1);
+      box-shadow: 0 12px 40px rgba(0, 198, 167, 0.4);
+    }
+    .step-content h5 {
+      font-weight: 700;
+      font-size: 1.2rem;
+      margin-bottom: 0.3rem;
+    }
+    .step-content p {
+      color: #a0b4cc;
+      font-size: 0.95rem;
+      margin: 0;
+    }
+    .contact-form .form-control,
+    .prediction-form .form-control {
+      background: rgba(16, 26, 45, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 14px;
+      padding: 14px 20px;
+      color: #eef2f9;
+      font-size: 0.95rem;
+      transition: all 0.4s ease;
+    }
+    .contact-form .form-control:focus,
+    .prediction-form .form-control:focus {
+      border-color: #1e88e5;
+      box-shadow: 0 0 0 4px rgba(30, 136, 229, 0.15);
+      background: rgba(20, 35, 60, 0.6);
+      color: #fff;
+      transform: scale(1.01);
+    }
+    .contact-form .form-control::placeholder,
+    .prediction-form .form-control::placeholder {
+      color: #5a6f8a;
+    }
+    .map-placeholder {
+      background: rgba(16, 26, 45, 0.4);
+      border-radius: 20px;
+      padding: 60px 20px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      color: #5a6f8a;
+      text-align: center;
+      backdrop-filter: blur(6px);
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.4s ease;
+    }
+    .map-placeholder:hover {
+      border-color: rgba(0, 198, 167, 0.2);
+      transform: scale(1.01);
+    }
+    .map-placeholder i {
+      font-size: 3.4rem;
+      color: #1e88e5;
+      margin-bottom: 1rem;
+      opacity: 0.4;
+      animation: pulseIcon 3s ease-in-out infinite;
+    }
+    .footer {
+      background: #060912;
+      border-top: 1px solid rgba(255, 255, 255, 0.03);
+      padding: 50px 0 30px;
+    }
+    .footer-brand {
+      font-weight: 800;
+      font-size: 1.6rem;
+      color: #fff;
+      transition: transform 0.3s ease;
+    }
+    .footer-brand:hover {
+      transform: scale(1.02);
+    }
+    .footer-brand i {
+      color: #00c6a7;
+      margin-right: 8px;
+    }
+    .footer p {
+      color: #6a7f9a;
+      font-size: 0.92rem;
+      line-height: 1.7;
+    }
+    .footer-links a {
+      color: #8a9fb8;
+      font-size: 0.92rem;
+      transition: all 0.3s ease;
+      display: inline-block;
+      margin-bottom: 6px;
+      position: relative;
+    }
+    .footer-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: #00c6a7;
+      transition: width 0.3s ease;
+    }
+    .footer-links a:hover::after {
+      width: 100%;
+    }
+    .footer-links a:hover {
+      color: #00c6a7;
+      transform: translateX(4px);
+    }
+    .social-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.04);
+      color: #8a9fb8;
+      font-size: 1.1rem;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      margin-right: 8px;
+    }
+    .social-icon:hover {
+      background: rgba(0, 198, 167, 0.15);
+      color: #00c6a7;
+      transform: translateY(-6px) scale(1.1);
+      box-shadow: 0 8px 24px rgba(0, 198, 167, 0.2);
+    }
+    .footer-divider {
+      border-color: rgba(255, 255, 255, 0.04);
+      margin: 28px 0 18px;
+    }
+    .copyright {
+      color: #4a5f7a;
+      font-size: 0.85rem;
+    }
+    @media (max-width: 991.98px) {
+      .hero-title {
+        font-size: 2.8rem;
+      }
+      .section-title {
+        font-size: 2.2rem;
+      }
+      .navbar .nav-link {
+        padding: 6px 14px !important;
+      }
+      .navbar-collapse {
+        background: rgba(11, 14, 26, 0.96);
+        backdrop-filter: blur(20px);
+        padding: 20px 16px;
+        border-radius: 20px;
+        margin-top: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.04);
+      }
+    }
+    @media (max-width: 767.98px) {
+      .hero-title {
+        font-size: 2.2rem;
+      }
+      .hero-sub {
+        font-size: 1rem;
+      }
+      .section-title {
+        font-size: 1.8rem;
+      }
+      .float-card {
+        padding: 14px 18px;
+      }
+      .float-card .value {
+        font-size: 1rem;
+      }
+      .step-number {
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+        font-size: 1.1rem;
+      }
+      .timeline-step:not(:last-child)::after {
+        left: 23px;
+        top: 56px;
+      }
+    }
+    @media (max-width: 575.98px) {
+      .hero-title {
+        font-size: 1.8rem;
+      }
+      .btn-primary-custom,
+      .btn-outline-custom {
+        padding: 10px 24px;
+        font-size: 0.9rem;
+      }
+      .section-title {
+        font-size: 1.6rem;
+      }
+    }
+    .stagger-children>* {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .stagger-children>*:nth-child(1) {
+      transition-delay: 0.05s;
+    }
+    .stagger-children>*:nth-child(2) {
+      transition-delay: 0.12s;
+    }
+    .stagger-children>*:nth-child(3) {
+      transition-delay: 0.19s;
+    }
+    .stagger-children>*:nth-child(4) {
+      transition-delay: 0.26s;
+    }
+    .stagger-children>*:nth-child(5) {
+      transition-delay: 0.33s;
+    }
+    .stagger-children>*:nth-child(6) {
+      transition-delay: 0.40s;
+    }
+    .stagger-children.visible>* {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="loader-wrapper">
+    <div class="loader-logo"><i class="fas fa-chart-line"></i></div>
+    <div class="loader-text">StockVision AI</div>
+    <div class="loader-spinner"></div>
+  </div>
+  <nav class="navbar navbar-expand-lg fixed-top" id="mainNav">
+    <div class="container">
+      <a class="navbar-brand" href="/"><i class="fas fa-chart-line"></i> StockVision AI</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto align-items-lg-center">
+          <li class="nav-item"><a class="nav-link active" href="/">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+          <li class="nav-item"><a class="nav-link" href="#how-it-works">How It Works</a></li>
+          <li class="nav-item"><a class="nav-link" href="/prediction">Prediction</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+          <li class="nav-item ms-lg-2">
+            <a class="btn btn-primary-custom btn-sm px-4 py-2" href="/prediction">
+              <i class="fas fa-rocket me-1"></i> Get Started
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+  <section id="home">
+    <canvas id="particles-canvas"></canvas>
+    <div class="container position-relative z-2">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+          <h1 class="hero-title">
+            Predict Tomorrow's <br /><span>Stock Price</span> with Machine Learning
+          </h1>
+          <p class="hero-sub mt-4">
+            Analyze historical stock data and estimate the next day's closing price
+            using Linear Regression.
+          </p>
+          <div class="d-flex flex-wrap gap-3 mt-4 hero-buttons">
+            <a href="/prediction" class="btn btn-primary-custom">
+              <i class="fas fa-robot me-2"></i> Predict Now
+            </a>
+            <a href="#about" class="btn btn-outline-custom">
+              <i class="fas fa-book-open me-2"></i> Learn More
+            </a>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="row g-3">
+            <div class="col-6">
+              <div class="float-card">
+                <div class="label"><i class="fas fa-arrow-up text-success me-1"></i> AAPL</div>
+                <div class="value">$189.42</div>
+                <div class="change up">+2.14%</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="float-card">
+                <div class="label"><i class="fas fa-arrow-down text-danger me-1"></i> TSLA</div>
+                <div class="value">$248.50</div>
+                <div class="change down">-1.28%</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="float-card">
+                <div class="label"><i class="fas fa-arrow-up text-success me-1"></i> NVDA</div>
+                <div class="value">$892.15</div>
+                <div class="change up">+3.06%</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="float-card">
+                <div class="label"><i class="fas fa-arrow-up text-success me-1"></i> MSFT</div>
+                <div class="value">$415.38</div>
+                <div class="change up">+1.72%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="about">
+    <div class="container">
+      <div class="text-center mb-5">
+        <h2 class="section-title">About Stock Prediction</h2>
+        <p class="section-subtitle">Leveraging machine learning to forecast financial markets with confidence.</p>
+      </div>
+      <div class="row g-4 stagger-children" id="aboutCards">
+        <div class="col-md-6 col-lg-3">
+          <div class="about-card">
+            <div class="about-icon"><i class="fas fa-brain"></i></div>
+            <h5>What is Stock Prediction?</h5>
+            <p>Using historical price data and ML algorithms to estimate future stock prices with statistical rigor.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="about-card">
+            <div class="about-icon"><i class="fas fa-microchip"></i></div>
+            <h5>Why Machine Learning?</h5>
+            <p>ML uncovers hidden patterns in data that traditional analysis often misses, enabling more accurate forecasts.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="about-card">
+            <div class="about-icon"><i class="fas fa-chart-simple"></i></div>
+            <h5>Why Linear Regression?</h5>
+            <p>Linear regression is interpretable, efficient, and provides a strong baseline for time-series price prediction.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="about-card">
+            <div class="about-icon"><i class="fas fa-calendar-day"></i></div>
+            <h5>Predict Next-Day Close</h5>
+            <p>Our model analyzes open, high, low, and volume to predict the next day's closing price with high confidence.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="features">
+    <div class="container">
+      <div class="text-center mb-5">
+        <h2 class="section-title">Powerful Features</h2>
+        <p class="section-subtitle">Everything you need to make data-driven investment decisions.</p>
+      </div>
+      <div class="row g-4 stagger-children" id="featureCards">
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <div class="icon"><i class="fas fa-database"></i></div>
+            <h5>Historical Data Analysis</h5>
+            <p>Access and analyze decades of stock market data with a single click.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <div class="icon"><i class="fas fa-arrow-trend-up"></i></div>
+            <h5>Future Price Prediction</h5>
+            <p>Get instant, AI-powered predictions for tomorrow's closing price.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <div class="icon"><i class="fas fa-robot"></i></div>
+            <h5>Machine Learning Model</h5>
+            <p>Our Linear Regression model is trained on millions of data points for accuracy.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <div class="icon"><i class="fas fa-sliders-h"></i></div>
+            <h5>Real-Time User Input</h5>
+            <p>Enter today's stock values and receive predictions in real-time.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <div class="icon"><i class="fas fa-chart-pie"></i></div>
+            <h5>Interactive Dashboard</h5>
+            <p>Visualize predictions and market trends with intuitive charts.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <div class="icon"><i class="fas fa-bolt"></i></div>
+            <h5>Fast Prediction</h5>
+            <p>Get results in milliseconds — no waiting, no delays.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="how-it-works">
+    <div class="container">
+      <div class="text-center mb-5">
+        <h2 class="section-title">How It Works</h2>
+        <p class="section-subtitle">From data input to prediction in four simple steps.</p>
+      </div>
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <div class="timeline-step">
+            <div class="step-number">1</div>
+            <div class="step-content">
+              <h5>Enter Today's Stock Values</h5>
+              <p>Provide the open, high, low, and trading volume for the current day.</p>
+            </div>
+          </div>
+          <div class="timeline-step">
+            <div class="step-number">2</div>
+            <div class="step-content">
+              <h5>Model Processes Data</h5>
+              <p>Our Linear Regression model analyzes the input alongside historical patterns.</p>
+            </div>
+          </div>
+          <div class="timeline-step">
+            <div class="step-number">3</div>
+            <div class="step-content">
+              <h5>Predict Tomorrow's Closing Price</h5>
+              <p>The model generates a precise estimate for the next trading day.</p>
+            </div>
+          </div>
+          <div class="timeline-step">
+            <div class="step-number">4</div>
+            <div class="step-content">
+              <h5>Display Prediction Instantly</h5>
+              <p>Results are shown immediately with a clear, confidence-inspiring format.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="contact">
+    <div class="container">
+      <div class="text-center mb-5">
+        <h2 class="section-title">Get In Touch</h2>
+        <p class="section-subtitle">Have questions? We'd love to hear from you.</p>
+      </div>
+      <div class="row g-5">
+        <div class="col-lg-6">
+          <div class="glass p-4 p-md-5 contact-form">
+            <form>
+              <div class="mb-4">
+                <label class="form-label fw-semibold text-muted-light">Full Name</label>
+                <input type="text" class="form-control" placeholder="John Doe" />
+              </div>
+              <div class="mb-4">
+                <label class="form-label fw-semibold text-muted-light">Email Address</label>
+                <input type="email" class="form-control" placeholder="john@example.com" />
+              </div>
+              <div class="mb-4">
+                <label class="form-label fw-semibold text-muted-light">Message</label>
+                <textarea class="form-control" rows="4" placeholder="Your message..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary-custom w-100 py-3">
+                <i class="fas fa-paper-plane me-2"></i> Send Message
+              </button>
+            </form>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="map-placeholder h-100">
+            <i class="fas fa-map-pin"></i>
+            <h5 class="fw-semibold text-white mb-2">Our Location</h5>
+            <p class="mb-0">123 Fintech Avenue, Suite 400<br />New York, NY 10001</p>
+            <p class="mt-3 mb-0" style="font-size:0.9rem;">
+              <i class="fas fa-phone me-2" style="color:#00c6a7;"></i> +1 (555) 123-4567<br />
+              <i class="fas fa-envelope me-2" style="color:#00c6a7;"></i> hello@stockvision.ai
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <footer class="footer">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="footer-brand"><i class="fas fa-chart-line"></i> StockVision AI</div>
+          <p class="mt-3" style="max-width:300px;">
+            Empowering investors with AI-driven stock price predictions.
+            Built for accuracy, designed for clarity.
+          </p>
+          <div>
+            <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-github"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-youtube"></i></a>
+          </div>
+        </div>
+        <div class="col-lg-2 col-md-4">
+          <h6 class="fw-bold text-white mb-3">Quick Links</h6>
+          <div class="footer-links d-flex flex-column">
+            <a href="/">Home</a>
+            <a href="#about">About</a>
+            <a href="#features">Features</a>
+            <a href="/prediction">Prediction</a>
+          </div>
+        </div>
+        <div class="col-lg-2 col-md-4">
+          <h6 class="fw-bold text-white mb-3">Resources</h6>
+          <div class="footer-links d-flex flex-column">
+            <a href="#">Documentation</a>
+            <a href="#">API</a>
+            <a href="#">Blog</a>
+            <a href="#">Support</a>
+          </div>
+        </div>
+        <div class="col-lg-4 col-md-4">
+          <h6 class="fw-bold text-white mb-3">Newsletter</h6>
+          <p style="color:#6a7f9a;font-size:0.92rem;">Subscribe for the latest updates and insights.</p>
+          <div class="input-group">
+            <input type="email" class="form-control" placeholder="Your email"
+                   style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:50px 0 0 50px;color:#fff;padding:12px 20px;" />
+            <button class="btn btn-primary-custom" style="border-radius:0 50px 50px 0;padding:0 24px;">
+              <i class="fas fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <hr class="footer-divider" />
+      <div class="d-flex flex-wrap justify-content-between align-items-center">
+        <span class="copyright">&copy; 2026 StockVision AI. All rights reserved.</span>
+        <span class="copyright"><i class="fas fa-shield-alt me-1" style="color:#00c6a7;"></i> Secure &bull; AI-Powered</span>
+      </div>
+    </div>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js">
+  </script>
+  <script>
+    window.addEventListener('load', function() {
+      setTimeout(function() {
+        document.getElementById('loader-wrapper').classList.add('hidden');
+      }, 1500);
+    });
+    const navbar = document.getElementById('mainNav');
+    window.addEventListener('scroll', function() {
+      if (window.scrollY > 40) navbar.classList.add('scrolled');
+      else navbar.classList.remove('scrolled');
+    });
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.navbar .nav-link');
+    window.addEventListener('scroll', function() {
+      let current = '';
+      const scrollPos = window.scrollY + 120;
+      sections.forEach(sec => {
+        const top = sec.offsetTop;
+        const height = sec.offsetHeight;
+        if (scrollPos >= top && scrollPos < top + height) {
+          current = sec.getAttribute('id');
+        }
+      });
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === '#' + current) {
+          link.classList.add('active');
+        }
+      });
+    });
+    (function initParticles() {
+      const canvas = document.getElementById('particles-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w, h;
+      const particles = [];
+      const COUNT = 80;
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      class Particle {
+        constructor() {
+          this.reset();
+        }
+        reset() {
+          this.x = Math.random() * w;
+          this.y = Math.random() * h;
+          this.size = Math.random() * 2.4 + 0.6;
+          this.speedX = (Math.random() - 0.5) * 0.25;
+          this.speedY = (Math.random() - 0.5) * 0.25;
+          this.opacity = Math.random() * 0.5 + 0.15;
+        }
+        update() {
+          this.x += this.speedX;
+          this.y += this.speedY;
+          if (this.x < 0 || this.x > w || this.y < 0 || this.y > h) this.reset();
+        }
+        draw() {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(100, 181, 246, ' + this.opacity + ')';
+          ctx.fill();
+        }
+      }
+      for (let i = 0; i < COUNT; i++) particles.push(new Particle());
+
+      function drawLines() {
+        for (let i = 0; i < particles.length; i++) {
+          for (let j = i + 1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 160) {
+              ctx.beginPath();
+              ctx.moveTo(particles[i].x, particles[i].y);
+              ctx.lineTo(particles[j].x, particles[j].y);
+              const alpha = (1 - dist / 160) * 0.18;
+              ctx.strokeStyle = 'rgba(100, 181, 246, ' + alpha + ')';
+              ctx.lineWidth = 0.6;
+              ctx.stroke();
+            }
+          }
+        }
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, w, h);
+        particles.forEach(p => {
+          p.update();
+          p.draw();
+        });
+        drawLines();
+        requestAnimationFrame(animate);
+      }
+      animate();
+    })();
+    document.querySelectorAll('.navbar .nav-link, .btn[href^="#"]').forEach(link => {
+      link.addEventListener('click', function(e) {
+        const targetId = this.getAttribute('href');
+        if (targetId && targetId.startsWith('#')) {
+          const targetEl = document.querySelector(targetId);
+          if (targetEl) {
+            e.preventDefault();
+            const offset = 80;
+            const top = targetEl.getBoundingClientRect().top + window.scrollY - offset;
+            window.scrollTo({
+              top,
+              behavior: 'smooth'
+            });
+            const collapse = document.getElementById('navMenu');
+            if (collapse.classList.contains('show')) {
+              document.querySelector('.navbar-toggler').click();
+            }
+          }
+        }
+      });
+    });
+    const observerOptions = {
+      threshold: 0.15,
+      rootMargin: '0px 0px -50px 0px'
+    };
+    const observer = new IntersectionObserver(function(entries) {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const el = entry.target;
+          if (el.classList.contains('stagger-children')) {
+            el.classList.add('visible');
+          } else if (el.classList.contains('timeline-step')) {
+            el.classList.add('visible');
+          } else {
+            el.classList.add('visible');
+          }
+        }
+      });
+    }, observerOptions);
+    document.querySelectorAll('.stagger-children, .timeline-step, .about-card, .feature-card').forEach(el => {
+      observer.observe(el);
+    });
+  </script>
+</body>
+</html>

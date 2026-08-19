@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StockVision AI — Predict</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #0b0e1a;
+      color: #eef2f9;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #141b2b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #00c6a7, #1e88e5);
+      border-radius: 10px;
+    }
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+    section {
+      padding: 90px 0;
+      position: relative;
+    }
+    .section-title {
+      font-weight: 700;
+      font-size: 2.6rem;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #ffffff 30%, #64b5f6 90%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1rem;
+      background-size: 200% 200%;
+      animation: gradientShift 5s ease-in-out infinite;
+    }
+    .section-subtitle {
+      color: #a0b4cc;
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 0 auto 3rem auto;
+    }
+    @keyframes gradientShift {
+      0%,
+      100% {
+        background-position: 0% 50%;
+      }
+      50% {
+        background-position: 100% 50%;
+      }
+    }
+    .glass {
+      background: rgba(20, 30, 50, 0.55);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    .btn-primary-custom {
+      background: linear-gradient(135deg, #1e88e5, #00c6a7);
+      border: none;
+      color: #fff;
+      padding: 12px 34px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 8px 28px rgba(0, 198, 167, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary-custom::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+      transition: left 0.6s ease;
+    }
+    .btn-primary-custom:hover::before {
+      left: 100%;
+    }
+    .btn-primary-custom:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 14px 40px rgba(0, 198, 167, 0.5);
+      color: #fff;
+    }
+    .btn-outline-custom {
+      background: transparent;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      color: #eef2f9;
+      padding: 12px 34px;
+      border-radius: 50px;
+      font-weight: 600;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-outline-custom::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      height: 2px;
+      background: #00c6a7;
+      transition: all 0.4s ease;
+      transform: translateX(-50%);
+    }
+    .btn-outline-custom:hover::after {
+      width: 80%;
+    }
+    .btn-outline-custom:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: #00c6a7;
+      color: #00c6a7;
+      transform: translateY(-3px);
+    }
+    .navbar {
+      padding: 18px 0;
+      transition: all 0.4s ease;
+      background: transparent;
+      z-index: 1050;
+    }
+    .navbar.scrolled {
+      background: rgba(11, 14, 26, 0.92);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      padding: 10px 0;
+    }
+    .navbar-brand {
+      font-weight: 800;
+      font-size: 1.6rem;
+      letter-spacing: -0.5px;
+      color: #fff !important;
+      transition: transform 0.3s ease;
+    }
+    .navbar-brand:hover {
+      transform: scale(1.02);
+    }
+    .navbar-brand i {
+      color: #00c6a7;
+      margin-right: 8px;
+      animation: pulseIcon 2s ease-in-out infinite;
+    }
+    @keyframes pulseIcon {
+      0%,
+      100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.15);
+      }
+    }
+    .navbar .nav-link {
+      color: rgba(255, 255, 255, 0.7) !important;
+      font-weight: 500;
+      font-size: 0.95rem;
+      padding: 8px 18px !important;
+      border-radius: 30px;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+    .navbar .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #1e88e5, #00c6a7);
+      transition: all 0.3s ease;
+      transform: translateX(-50%);
+      border-radius: 2px;
+    }
+    .navbar .nav-link:hover::after,
+    .navbar .nav-link.active::after {
+      width: 60%;
+    }
+    .navbar .nav-link:hover,
+    .navbar .nav-link.active {
+      color: #fff !important;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .navbar .nav-link.active {
+      color: #00c6a7 !important;
+    }
+    .navbar-toggler {
+      border: none;
+      padding: 0;
+      color: #fff;
+      font-size: 1.8rem;
+      transition: transform 0.3s ease;
+    }
+    .navbar-toggler:hover {
+      transform: rotate(90deg);
+    }
+    .navbar-toggler:focus {
+      box-shadow: none;
+    }
+    #prediction-page {
+      padding-top: 120px;
+      min-height: 80vh;
+      background: radial-gradient(ellipse at 30% 20%, #0f1a2e, #070a12 90%);
+      position: relative;
+      overflow: hidden;
+    }
+    #prediction-page::before {
+      content: '';
+      position: absolute;
+      top: -30%;
+      right: -15%;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(30, 136, 229, 0.1), transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: floatGlow 8s ease-in-out infinite alternate;
+    }
+    #prediction-page::after {
+      content: '';
+      position: absolute;
+      bottom: -25%;
+      left: -10%;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(0, 198, 167, 0.07), transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: floatGlow2 10s ease-in-out infinite alternate;
+    }
+    @keyframes floatGlow {
+      0% {
+        transform: translate(0, 0) scale(1);
+      }
+      100% {
+        transform: translate(-30px, 20px) scale(1.1);
+      }
+    }
+    @keyframes floatGlow2 {
+      0% {
+        transform: translate(0, 0) scale(1);
+      }
+      100% {
+        transform: translate(40px, -30px) scale(1.15);
+      }
+    }
+    .prediction-form .form-control {
+      background: rgba(16, 26, 45, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      padding: 14px 18px 14px 48px;
+      color: #eef2f9;
+      font-size: 0.95rem;
+      transition: all 0.4s ease;
+      backdrop-filter: blur(6px);
+    }
+    .prediction-form .form-control:focus {
+      border-color: #00c6a7;
+      box-shadow: 0 0 0 4px rgba(0, 198, 167, 0.15);
+      background: rgba(20, 35, 60, 0.7);
+      color: #fff;
+      transform: scale(1.01);
+    }
+    .prediction-form .form-control::placeholder {
+      color: #5a6f8a;
+    }
+    .prediction-form .input-group-text {
+      background: transparent;
+      border: none;
+      color: #00c6a7;
+      font-size: 1.2rem;
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 5;
+      padding: 0;
+      transition: color 0.3s ease;
+    }
+    .prediction-form .input-group:focus-within .input-group-text {
+      color: #64b5f6;
+    }
+    .prediction-form .input-group {
+      position: relative;
+    }
+    #result-card {
+      display: none;
+      animation: fadeSlideUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    #result-card.show {
+      display: block;
+    }
+    @keyframes fadeSlideUp {
+      0% {
+        opacity: 0;
+        transform: translateY(40px) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .result-price {
+      font-size: 3.6rem;
+      font-weight: 800;
+      color: #00c6a7;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, #00c6a7, #64b5f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      background-size: 200% 200%;
+      animation: gradientShift 3s ease-in-out infinite;
+    }
+    .result-label {
+      color: #7a8daa;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .text-muted-light {
+      color: #8a9fb8;
+    }
+    .badge-success-custom {
+      background: rgba(0, 198, 167, 0.12);
+      color: #00c6a7;
+      border: 1px solid rgba(0, 198, 167, 0.15);
+      padding: 8px 24px;
+      border-radius: 50px;
+      font-weight: 600;
+      display: inline-block;
+      animation: pulseBadge 2s ease-in-out infinite;
+    }
+    @keyframes pulseBadge {
+      0%,
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(1.04);
+        opacity: 0.9;
+      }
+    }
+    .footer {
+      background: #060912;
+      border-top: 1px solid rgba(255, 255, 255, 0.03);
+      padding: 50px 0 30px;
+    }
+    .footer-brand {
+      font-weight: 800;
+      font-size: 1.6rem;
+      color: #fff;
+      transition: transform 0.3s ease;
+    }
+    .footer-brand:hover {
+      transform: scale(1.02);
+    }
+    .footer-brand i {
+      color: #00c6a7;
+      margin-right: 8px;
+    }
+    .footer p {
+      color: #6a7f9a;
+      font-size: 0.92rem;
+      line-height: 1.7;
+    }
+    .footer-links a {
+      color: #8a9fb8;
+      font-size: 0.92rem;
+      transition: all 0.3s ease;
+      display: inline-block;
+      margin-bottom: 6px;
+      position: relative;
+    }
+    .footer-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: #00c6a7;
+      transition: width 0.3s ease;
+    }
+    .footer-links a:hover::after {
+      width: 100%;
+    }
+    .footer-links a:hover {
+      color: #00c6a7;
+      transform: translateX(4px);
+    }
+    .social-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.04);
+      color: #8a9fb8;
+      font-size: 1.1rem;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      margin-right: 8px;
+    }
+    .social-icon:hover {
+      background: rgba(0, 198, 167, 0.15);
+      color: #00c6a7;
+      transform: translateY(-6px) scale(1.1);
+      box-shadow: 0 8px 24px rgba(0, 198, 167, 0.2);
+    }
+    .footer-divider {
+      border-color: rgba(255, 255, 255, 0.04);
+      margin: 28px 0 18px;
+    }
+    .copyright {
+      color: #4a5f7a;
+      font-size: 0.85rem;
+    }
+    .form-group {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: formFadeIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .form-group:nth-child(1) {
+      animation-delay: 0.05s;
+    }
+    .form-group:nth-child(2) {
+      animation-delay: 0.12s;
+    }
+    .form-group:nth-child(3) {
+      animation-delay: 0.19s;
+    }
+    .form-group:nth-child(4) {
+      animation-delay: 0.26s;
+    }
+    .form-group:nth-child(5) {
+      animation-delay: 0.33s;
+    }
+    @keyframes formFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .page-header {
+      opacity: 0;
+      animation: fadeInUp 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s forwards;
+    }
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .glass-card {
+      opacity: 0;
+      transform: translateY(30px) scale(0.98);
+      animation: glassFade 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s forwards;
+    }
+    @keyframes glassFade {
+      from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .result-enter {
+      animation: resultEnter 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes resultEnter {
+      from {
+        opacity: 0;
+        transform: translateY(40px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .alert-danger {
+      background: rgba(239, 83, 80, 0.12);
+      border: 1px solid rgba(239, 83, 80, 0.2);
+      color: #ef5350;
+      border-radius: 14px;
+      padding: 16px 24px;
+      backdrop-filter: blur(8px);
+    }
+    @media (max-width: 991.98px) {
+      .section-title {
+        font-size: 2.2rem;
+      }
+      .navbar .nav-link {
+        padding: 6px 14px !important;
+      }
+      .navbar-collapse {
+        background: rgba(11, 14, 26, 0.96);
+        backdrop-filter: blur(20px);
+        padding: 20px 16px;
+        border-radius: 20px;
+        margin-top: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.04);
+      }
+    }
+    @media (max-width: 767.98px) {
+      .section-title {
+        font-size: 1.8rem;
+      }
+      .result-price {
+        font-size: 2.6rem;
+      }
+    }
+    @media (max-width: 575.98px) {
+      .btn-primary-custom,
+      .btn-outline-custom {
+        padding: 10px 24px;
+        font-size: 0.9rem;
+      }
+      .section-title {
+        font-size: 1.6rem;
+      }
+      .result-price {
+        font-size: 2.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg fixed-top" id="mainNav">
+    <div class="container">
+      <a class="navbar-brand" href="/"><i class="fas fa-chart-line"></i> StockVision AI</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-controls="navMenu" aria-expanded="false" aria-label="Toggle navigation">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto align-items-lg-center">
+          <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="/#about">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="/#features">Features</a></li>
+          <li class="nav-item"><a class="nav-link" href="/#how-it-works">How It Works</a></li>
+          <li class="nav-item"><a class="nav-link active" href="/prediction">Prediction</a></li>
+          <li class="nav-item"><a class="nav-link" href="/#contact">Contact</a></li>
+          <li class="nav-item ms-lg-2">
+            <a class="btn btn-primary-custom btn-sm px-4 py-2" href="/prediction">
+              <i class="fas fa-rocket me-1"></i> Get Started
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+  <section id="prediction-page">
+    <div class="container position-relative z-2">
+      <div class="text-center mb-5 page-header">
+        <h2 class="section-title">Predict Tomorrow's Closing Price</h2>
+        <p class="section-subtitle">Enter today's stock data and let our AI forecast the future.</p>
+      </div>
+      <div class="row justify-content-center">
+        <div class="col-lg-7">
+          <div class="glass p-4 p-md-5 prediction-form glass-card">
+            <form action="/predict" method="POST" id="predictForm">
+              <div class="row g-4">
+                <div class="col-md-6 form-group">
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-dollar-sign"></i></span>
+                    <input type="number" step="any" class="form-control" name="open" placeholder="Open Price" required />
+                  </div>
+                </div>
+                <div class="col-md-6 form-group">
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-arrow-up"></i></span>
+                    <input type="number" step="any" class="form-control" name="high" placeholder="High Price" required />
+                  </div>
+                </div>
+                <div class="col-md-6 form-group">
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-arrow-down"></i></span>
+                    <input type="number" step="any" class="form-control" name="low" placeholder="Low Price" required />
+                  </div>
+                </div>
+                <div class="col-md-6 form-group">
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-chart-bar"></i></span>
+                    <input type="number" step="any" class="form-control" name="volume" placeholder="Trading Volume" required />
+                  </div>
+                </div>
+                <div class="col-12 text-center mt-3 form-group">
+                  <button type="submit" class="btn btn-primary-custom px-5 py-3">
+                    <i class="fas fa-rocket me-2"></i> Predict
+                  </button>
+                </div>
+              </div>
+            </form>
+            <div id="result-card" class="mt-5 pt-4 border-top border-secondary border-opacity-10 {% if prediction is defined and prediction is not none %}show result-enter{% endif %}">
+              <div class="text-center">
+                <div class="mb-3">
+                  <span class="badge-success-custom">
+                    <i class="fas fa-check-circle me-1"></i> Prediction Complete
+                  </span>
+                </div>
+                <p class="result-label mb-1">Predicted Next-Day Closing Price</p>
+                <div class="result-price">
+                  ${{ "%.2f"|format(prediction) if prediction is defined else '0.00' }}
+                </div>
+                <p class="text-muted-light mt-3" style="max-width:400px;margin:1rem auto 0;">
+                  <i class="fas fa-info-circle me-1" style="color:#1e88e5;"></i>
+                  The machine learning model estimates that tomorrow's closing price is approximately
+                  <strong>${{ "%.2f"|format(prediction) if prediction is defined else '0.00' }}</strong>.
+                </p>
+              </div>
+            </div>
+            {% if error is defined and error %}
+            <div class="mt-4 alert alert-danger text-center" role="alert">
+              <i class="fas fa-exclamation-triangle me-2"></i> {{ error }}
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <footer class="footer">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="footer-brand"><i class="fas fa-chart-line"></i> StockVision AI</div>
+          <p class="mt-3" style="max-width:300px;">
+            Empowering investors with AI-driven stock price predictions.
+            Built for accuracy, designed for clarity.
+          </p>
+          <div>
+            <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-github"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-youtube"></i></a>
+          </div>
+        </div>
+        <div class="col-lg-2 col-md-4">
+          <h6 class="fw-bold text-white mb-3">Quick Links</h6>
+          <div class="footer-links d-flex flex-column">
+            <a href="/">Home</a>
+            <a href="/#about">About</a>
+            <a href="/#features">Features</a>
+            <a href="/prediction">Prediction</a>
+          </div>
+        </div>
+        <div class="col-lg-2 col-md-4">
+          <h6 class="fw-bold text-white mb-3">Resources</h6>
+          <div class="footer-links d-flex flex-column">
+            <a href="#">Documentation</a>
+            <a href="#">API</a>
+            <a href="#">Blog</a>
+            <a href="#">Support</a>
+          </div>
+        </div>
+        <div class="col-lg-4 col-md-4">
+          <h6 class="fw-bold text-white mb-3">Newsletter</h6>
+          <p style="color:#6a7f9a;font-size:0.92rem;">Subscribe for the latest updates and insights.</p>
+          <div class="input-group">
+            <input type="email" class="form-control" placeholder="Your email" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:50px 0 0 50px;color:#fff;padding:12px 20px;" />
+            <button class="btn btn-primary-custom" style="border-radius:0 50px 50px 0;padding:0 24px;">
+              <i class="fas fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <hr class="footer-divider" />
+      <div class="d-flex flex-wrap justify-content-between align-items-center">
+        <span class="copyright">&copy; 2026 StockVision AI. All rights reserved.</span>
+        <span class="copyright"><i class="fas fa-shield-alt me-1" style="color:#00c6a7;"></i> Secure &bull; AI-Powered</span>
+      </div>
+    </div>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js">
+  </script>
+  <script>
+    const navbar = document.getElementById('mainNav');
+    window.addEventListener('scroll', function() {
+      if (window.scrollY > 40) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+    document.addEventListener('DOMContentLoaded', function() {
+      const resultCard = document.getElementById('result-card');
+      if (resultCard.classList.contains('show')) {
+        resultCard.style.animation = 'none';
+        requestAnimationFrame(() => {
+          resultCard.style.animation = 'resultEnter 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards';
+        });
+      }
+    });
+  </script>
+</body>
+</html>
